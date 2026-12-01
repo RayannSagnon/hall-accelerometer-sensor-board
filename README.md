@@ -1,10 +1,10 @@
-# Telemetry V2 Sensor Board
+# Hall + Accelerometer Sensor Board
 
 ![3D view of the board in Altium](docs/images/board-3d-top.png)
 
 *3D view from Altium Designer, top side. The board has not been fabricated yet.*
 
-The sensor board for uOttawa Supermileage's new telemetry system. It reads wheel speed from a Hall sensor and acceleration from a 3-axis accelerometer, and gives both to the car's Linux computer over one USB cable.
+A sensor board that reads wheel speed from a Hall sensor and acceleration from a 3-axis accelerometer, and gives both to a Linux computer over one USB cable. I designed it for the telemetry system of uOttawa Supermileage's car.
 
 **Status: layout complete, design rule check at 0 violations against JLCPCB's rules (1 Dec 2026). Not fabricated or tested.** Everything below describes the design and its expected behaviour, not measured results.
 
@@ -74,4 +74,4 @@ The parts come from the club's Altium 365 library, so some parameters may not re
 
 ## Context
 
-Designed by Rayann Sagnon, electrical team member at uOttawa Supermileage, for the club's Telemetry V2 system, and reviewed by the club's electrical lead. Shared with the club's agreement.
+Designed by Rayann Sagnon, electrical team member at uOttawa Supermileage, for the club's telemetry system, and reviewed by the club's electrical lead. Shared with the club's agreement.
