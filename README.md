@@ -26,7 +26,7 @@ The board is built around Adafruit's MCP2221A breakout. The MCP2221A turns one U
 
 ![Schematic](docs/images/schematic.png)
 
-One sheet, split into titled blocks: power input, Hall sensor input, MCP2221A and MSA311, test points, mounting holes.
+One sheet, split into titled blocks: power input, Hall sensor input, MCP2221A and MSA311, test points, mounting holes. PDF: [`docs/schematic.pdf`](docs/schematic.pdf).
 
 ## Layout
 
