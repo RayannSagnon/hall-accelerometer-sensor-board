@@ -1,7 +1,7 @@
 Protel Design System Design Rule Check
-PCB File : Hall_Accelerometer_STD.PcbDoc
-Date     : 2026-12-01
-Time     : 10:09:10
+PCB File : PCB-TELEMETRY-STD-2-LAYER.PcbDoc
+Date     : 2026-12-16
+Time     : 18:12:21
 
 Processing Rule : Clearance Constraint (Gap=0.127mm) (All),(All)
 Rule Violations :0
@@ -57,4 +57,4 @@ Rule Violations :0
 
 Violations Detected : 0
 Waived Violations : 0
-Time Elapsed        : 00:00:00
+Time Elapsed        : 00:00:01

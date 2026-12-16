@@ -1,32 +1,66 @@
-# Hall + Accelerometer Sensor Board
+# Hall + Accelerometer Sensor Board (TLM-BLADE-01)
 
 ![3D view of the board in Altium](docs/images/board-3d-top.png)
 
-*3D view from Altium Designer, top side. The board has not been fabricated yet.*
+*3D view from Altium Designer, top side. The board has not been tested yet.*
 
-A sensor board that reads wheel speed from a Hall sensor and acceleration from a 3-axis accelerometer, and gives both to a Linux computer over one USB cable. I designed it for the telemetry system of uOttawa Supermileage's car.
+A sensor board that reads wheel speed from a Hall sensor and acceleration from a 3-axis accelerometer, and gives both to a Linux computer over one USB cable. It is made for the telemetry system of uOttawa Supermileage's car, where its project name is **TLM-BLADE-01**.
 
-**Status: layout complete, design rule check at 0 violations against JLCPCB's rules (1 Dec 2026). Not fabricated or tested.** Everything below describes the design and its expected behaviour, not measured results.
+**Status: second version, layout complete, 0 design rule violations (checked on 16 December 2026). Not tested.** Everything below describes the design and its expected behaviour, not measured results.
+
+## Who did what
+
+This is team work.
+
+- **First version, by me (November to early December 2026):** the schematic, the parts, the layout and the routing, reviewed by the club's electrical lead and another member. The files are in [`hardware/first-version`](hardware/first-version).
+- **Second version, by the club's electrical lead (12 December 2026):** he reworked my design into TLM-BLADE-01. He split the schematic into three sheets, replaced the supply jumper with a power switch, moved the accelerometer off the board and made a new layout.
+
+Both our names are on the back of the board.
 
 ## How it works
 
-The board is built around Adafruit's MCP2221A breakout. The MCP2221A turns one USB port into I2C and four GPIO pins, so the computer reads the accelerometer over I2C and the Hall signal on a GPIO, with no firmware on the board.
+The board is built around Adafruit's MCP2221A breakout (U2). It turns one USB port into I2C and four GPIO pins, so the computer reads the accelerometer over I2C and the Hall signal on a GPIO, with no firmware on the board.
 
 | Block | What it does |
 | --- | --- |
-| Power input | The car's 5 V comes in on a 2-pin terminal (J3). It goes through an SMBJ5.0A TVS diode, a 10 µF electrolytic and a 100 nF ceramic capacitor. A green LED shows the rail is live. |
-| 5 V selection | A 3-pin jumper (J1) picks the 5 V that powers the Hall sensor: the car's 5 V or the USB 5 V. The two supplies never share a net, so the car cannot push current back into the computer's USB port. |
-| Hall sensor input | The sensor plugs into a 3-pin Molex Mini-Fit connector (J4). Its 5 V output goes through 10 kΩ in series and 20 kΩ to GND (5 V × 20 / 30 ≈ 3.3 V), a 100 nF filter capacitor, and a BAT54S pair that clamps the pin between GND and 3.3 V before it reaches GP1. |
-| Accelerometer | An Adafruit MSA311 module plugs into a 6-pin socket (J5) and talks over I2C. It runs from the breakout's 3.3 V regulator. |
-| Status | GP0 drives a status LED the software can switch on. A second LED shows the 3.3 V rail. |
-| Reset | The MCP2221A reset line comes out on a 3-pin JST PH connector (J2), next to the car's 5 V and GND. |
-| Test header | A 10-pin right-angle header (J6) brings the key signals to one place for probing: GND, 5 V, 3.3 V, the raw Hall signal, the scaled Hall signal, SDA, SCL and reset. Pins 9 and 10 are not connected. Each pin is labelled on the silkscreen. |
+| Power input | The car's 5 V comes in on a JST PH connector (J2) or a screw terminal (J1). An SMBJ5.0A TVS diode, a 10 µF electrolytic and a 100 nF ceramic capacitor protect and filter it. |
+| Power switch | A TPS22918 load switch (U1) feeds the sensors. Pulling `!RST` low turns the 5 V off, so the computer side can restart the sensors without unplugging anything. |
+| Hall sensor input | The sensor plugs into a 3-pin Molex Mini-Fit connector (J4). Its output goes through 10 kΩ in series and 20 kΩ to GND (5 V × 20 / 30 ≈ 3.3 V), a 100 nF capacitor, and a BAT54S pair that clamps the pin between GND and 3.3 V. |
+| Accelerometer | An Adafruit MSA311, taped to the frame of the car and wired to a QWIIC breakout (J6). A 6-pin socket (J5) can still hold the module on the board. |
+| LEDs | One shows the switched 5 V. The other is driven by GP0 and controlled by software. |
+| Test header | A 10-pin right-angle header (J3) with the main signals, each one named on the silkscreen. |
+
+The USB 5 V does not power anything else on the board. The car's supply and the computer's USB port never share a net.
+
+## What changed between the two versions
+
+| | First version | TLM-BLADE-01 |
+| --- | --- | --- |
+| Schematic | One sheet | Three sheets: power, sensors, controller and test points |
+| 5 V for the sensors | Jumper: car or USB | Load switch on the car's 5 V, controlled by `!RST` |
+| Accelerometer | On the board | On the car's frame, by QWIIC cable |
+| Resistors and ceramic capacitors | 0603 | 0805, easier to solder by hand |
+| 5 V tracks | 0.5 mm | 1 mm |
+| Hall connector | Bottom side | Top side |
+| Mounting holes | Four, plated | Two, not plated |
+
+The accelerometer moved because a review pointed out that a board clipped on a DIN rail can vibrate and spoil the readings.
 
 ## Schematic
 
-![Schematic](docs/images/schematic.png)
+PDF, three pages: [`docs/schematic.pdf`](docs/schematic.pdf)
 
-One sheet, split into titled blocks: power input, Hall sensor input, MCP2221A and MSA311, test points, mounting holes. PDF: [`docs/schematic.pdf`](docs/schematic.pdf).
+**Power**
+
+![Power sheet](docs/images/schematic-power.png)
+
+**Sensors**
+
+![Sensor sheet](docs/images/schematic-sensor.png)
+
+**Controller and test points**
+
+![Controller and test points sheet](docs/images/schematic-controller.png)
 
 ## Layout
 
@@ -34,44 +68,44 @@ One sheet, split into titled blocks: power input, Hall sensor input, MCP2221A an
 | --- | --- |
 | ![Top layer](docs/images/pcb-top.png) | ![Bottom layer](docs/images/pcb-bottom.png) |
 
-- 100 × 100 mm, two layers, the club's standard outline with four M3 holes, so it mounts on the car's DIN rail like the other boards.
-- Ground poured on both layers.
-- The Hall sensor connector (J4) sits on the bottom side.
-- Silkscreen: a name for every J6 pin, an arrow and a pin-1 mark for the MSA311 socket, and the pin names of the MCP2221A breakout.
-- Design rule check on 1 Dec 2026 with JLCPCB's rules: 0 violations. Report: [`docs/drc-report.txt`](docs/drc-report.txt).
+- 100 × 100 mm, two layers, ground poured on both.
+- 24 components, 8 vias.
+- Design rule check with JLCPCB's rules: 0 violations. Report: [`docs/drc-report.txt`](docs/drc-report.txt).
+
+## Open points
+
+- **I2C voltage.** The MSA311 breakout pulls SDA and SCL up to its own supply, which is 5 V in this version. The MCP2221A accepts at most its supply plus 0.3 V on those pins. At 3.3 V, the lines would sit at about 3.9 V by calculation, over the 3.6 V limit. Powering J5 and J6 from 3.3 V would solve it. To settle before ordering.
+- **Manufacturing files.** The Gerber files have to be generated again from the latest layout.
 
 ## What I learned
 
-- **Read the module's datasheet, not only the chip's.** The MCP2221A breakout ties its 5 V pin straight to USB power, with no diode. That is why the car's 5 V and the USB 5 V stay on separate nets with a jumper between them.
-- **Match the input to the pin.** The Hall sensor runs on 5 V and the MCP2221A reads 3.3 V, so the signal needed a divider, a filter and a clamp.
-- **A review makes the board easier to build.** The club's electrical lead reviewed the schematic and the layout. The changes made it simpler to assemble and to test: one test header for every key signal, standard connectors, and the reset line brought out.
-- **The autorouter is not the end.** I removed its output and routed the board myself, because it routed ground as thin tracks and broke the copper ring at the board edge.
+- **Read the module's schematic, not only the chip's datasheet.** The MCP2221A breakout ties its 5 V pin straight to USB power, and the MSA311 breakout has pull-ups to its supply. Neither shows in the chip's datasheet.
+- **Match the input to the pin.** The Hall sensor runs on 5 V and the MCP2221A reads 3.3 V, so the signal needs a divider, a filter and a clamp.
+- **A design rule check does not check the circuit.** It shows 0 violations on this version, and the I2C voltage is still a problem.
+- **Where a sensor sits matters as much as how it is wired.**
 
 ## Expected behaviour (not tested yet)
 
 | Test | Expected |
 | --- | --- |
-| Car 5 V connected | 5 V LED on |
-| USB connected | 3.3 V LED on, MCP2221A seen by the computer |
-| I2C scan | MSA311 answers at 0x62 |
-| Wheel turns | One pulse per magnet pass on GP1 |
-| Software command | Status LED on GP0 turns on |
+| Car 5 V connected | POWER LED on |
+| `!RST` pulled low | POWER LED off, sensors off |
+| USB connected | MCP2221A seen by the computer |
+| I2C scan, with both supplies on | MSA311 answers at 0x62 |
+| Wheel turns | Pulses on GP1 |
+| Software command | STATUS LED on GP0 turns on |
 
 ## Repository contents
 
 ```
-hardware/   Altium schematic (Hall_Accelerometer.SchDoc) and PCB (Hall_Accelerometer_STD.PcbDoc)
-docs/       DRC report and images
+hardware/TLM-BLADE-01/    Current version: three schematic sheets and the PCB (Altium)
+hardware/first-version/   My first version: one schematic sheet and the PCB (Altium)
+docs/                     Schematic PDF, DRC report and images of the current version
+docs/first-version/       The same for the first version
 ```
 
-The parts come from the club's Altium 365 library, so some parameters may not resolve outside the club workspace. The images and the DRC report can be read without Altium.
-
-## What comes next
-
-1. Generate the Gerber, drill and BOM files.
-2. Order the board and solder it.
-3. Bench test with the Hall sensor and the accelerometer, then update this README with measured results.
+The parts come from the club's Altium 365 library, so some parameters may not resolve outside the club workspace.
 
 ## Context
 
-Designed by Rayann Sagnon, electrical team member at uOttawa Supermileage, for the club's telemetry system, and reviewed by the club's electrical lead. Shared with the club's agreement.
+Made by the electrical team of uOttawa Supermileage for the club's telemetry system. Shared with the club's agreement.
